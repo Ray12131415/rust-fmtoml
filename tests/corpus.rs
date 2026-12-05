@@ -7,7 +7,7 @@
 
 use std::path::{Path, PathBuf};
 
-use cargo_fmtoml::{format_str, Options};
+use rust_fmtoml::{Options, format_str};
 
 fn registry_srcs() -> Vec<PathBuf> {
     let home = match std::env::var_os("CARGO_HOME") {
@@ -35,7 +35,9 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>, limit: usize) {
     if out.len() >= limit {
         return;
     }
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
     for e in rd.flatten() {
         if out.len() >= limit {
             return;

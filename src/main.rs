@@ -6,8 +6,8 @@ use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use cargo_fmtoml::config::{self, ManifestInfo};
-use cargo_fmtoml::format_with_warnings;
+use rust_fmtoml::config::{self, ManifestInfo};
+use rust_fmtoml::format_with_warnings;
 
 const HELP: &str = "\
 cargo-fmtoml - format TOML with whole-table key alignment
@@ -187,7 +187,11 @@ fn main() -> ExitCode {
         if args.diff {
             print_diff(file, &src, &out, color);
         } else if !args.quiet {
-            let verb = if args.check { "would reformat" } else { "reformatted" };
+            let verb = if args.check {
+                "would reformat"
+            } else {
+                "reformatted"
+            };
             println!("{verb}: {}", file.display());
         }
 

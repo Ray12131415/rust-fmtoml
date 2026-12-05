@@ -26,11 +26,7 @@ fn make_ws(name: &str) -> PathBuf {
         "[package]\nname=\"a\"\nversion = \"0.1.0\"\n",
     )
     .unwrap();
-    fs::write(
-        root.join("crates/b/Cargo.toml"),
-        "[package]\nname=\"b\"\n",
-    )
-    .unwrap();
+    fs::write(root.join("crates/b/Cargo.toml"), "[package]\nname=\"b\"\n").unwrap();
     fs::write(
         root.join("target/gen/Cargo.toml"),
         "[package]\nname=\"skip\"\n",
@@ -47,7 +43,10 @@ fn default_formats_only_root_manifest() {
     assert!(out.status.success(), "{out:?}");
 
     let ws = fs::read_to_string(root.join("Cargo.toml")).unwrap();
-    assert!(ws.contains("members = [\"crates/a\", \"crates/b\"]"), "{ws}");
+    assert!(
+        ws.contains("members = [\"crates/a\", \"crates/b\"]"),
+        "{ws}"
+    );
 
     let a = fs::read_to_string(root.join("crates/a/Cargo.toml")).unwrap();
     assert_eq!(a, "[package]\nname=\"a\"\nversion = \"0.1.0\"\n");
@@ -69,7 +68,10 @@ fn all_recurses_and_skips_target() {
     assert!(out.status.success(), "{out:?}");
 
     let ws = fs::read_to_string(root.join("Cargo.toml")).unwrap();
-    assert!(ws.contains("members = [\"crates/a\", \"crates/b\"]"), "{ws}");
+    assert!(
+        ws.contains("members = [\"crates/a\", \"crates/b\"]"),
+        "{ws}"
+    );
 
     let a = fs::read_to_string(root.join("crates/a/Cargo.toml")).unwrap();
     assert!(a.contains("name    = \"a\""), "{a}");
@@ -95,7 +97,11 @@ fn check_exits_one_when_changes_needed() {
             .unwrap()
     };
 
-    assert_eq!(code(&["--check"]), 1, "should exit 1 when changes are needed");
+    assert_eq!(
+        code(&["--check"]),
+        1,
+        "should exit 1 when changes are needed"
+    );
     assert_eq!(code(&[]), 0, "writing should succeed");
     assert_eq!(code(&["--check"]), 0, "should exit 0 once formatted");
 
@@ -159,10 +165,7 @@ fn section_order_from_config_is_applied() {
     assert!(out.status.success(), "{out:?}");
 
     let ws = fs::read_to_string(root.join("Cargo.toml")).unwrap();
-    assert_eq!(
-        ws,
-        "[features]\ndefault = []\n\n[package]\nname = \"x\"\n"
-    );
+    assert_eq!(ws, "[features]\ndefault = []\n\n[package]\nname = \"x\"\n");
 
     let _ = fs::remove_dir_all(&root);
 }
@@ -231,11 +234,7 @@ fn single_crate_override_wins() {
 #[test]
 fn config_is_found_upwards() {
     let root = make_ws("upward");
-    fs::write(
-        root.join("tomlfmt.toml"),
-        "[crates]\nsort_keys = true\n",
-    )
-    .unwrap();
+    fs::write(root.join("tomlfmt.toml"), "[crates]\nsort_keys = true\n").unwrap();
 
     let out = Command::new(bin())
         .current_dir(root.join("crates/a"))

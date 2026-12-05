@@ -1,12 +1,13 @@
 [package]
-name        = "cargo-fmtoml"
-version     = "0.1.0"
+name        = "rust-fmtoml"
+version     = "0.1.1"
 edition     = "2024"
 description = "A cargo subcommand that formats Cargo.toml files with correct key alignment"
 license     = "MIT OR Apache-2.0"
+repository  = "https://github.com/Ray12131415/rust-fmtoml"
 
 [lib]
-name = "cargo_fmtoml"
+name = "rust_fmtoml"
 path = "src/lib.rs"
 
 [[bin]]

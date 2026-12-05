@@ -1,7 +1,7 @@
 //! Semantic invariant: formatting only touches whitespace, so the parsed value
 //! must be identical before and after.
 
-use cargo_fmtoml::{format_str, Options};
+use rust_fmtoml::{Options, format_str};
 
 fn assert_preserves(src: &str) {
     let opt = Options::default();

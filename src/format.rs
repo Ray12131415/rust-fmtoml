@@ -98,8 +98,18 @@ fn flat_len(v: &Value) -> usize {
 }
 
 fn decor_of(v: &Value) -> (String, String) {
-    let prefix = v.decor().prefix().and_then(|s| s.as_str()).unwrap_or("").to_string();
-    let suffix = v.decor().suffix().and_then(|s| s.as_str()).unwrap_or("").to_string();
+    let prefix = v
+        .decor()
+        .prefix()
+        .and_then(|s| s.as_str())
+        .unwrap_or("")
+        .to_string();
+    let suffix = v
+        .decor()
+        .suffix()
+        .and_then(|s| s.as_str())
+        .unwrap_or("")
+        .to_string();
     (prefix, suffix)
 }
 
@@ -599,7 +609,9 @@ impl<'a> Formatter<'a> {
                 if suffix.contains('\n') {
                     continue;
                 }
-                let Some(pos) = suffix.find('#') else { continue };
+                let Some(pos) = suffix.find('#') else {
+                    continue;
+                };
                 let mut c = v.clone();
                 c.decor_mut().set_prefix("");
                 c.decor_mut().set_suffix("");
@@ -621,7 +633,8 @@ impl<'a> Formatter<'a> {
         for (k, w, comment) in found {
             if let Some(v) = table.get_mut(&k).and_then(|i| i.as_value_mut()) {
                 let pad = (target - w).max(1);
-                v.decor_mut().set_suffix(format!("{}{comment}", " ".repeat(pad)));
+                v.decor_mut()
+                    .set_suffix(format!("{}{comment}", " ".repeat(pad)));
             }
         }
     }
@@ -690,9 +703,7 @@ impl<'a> Formatter<'a> {
 
         let too_wide = self.opt.array_auto_expand && start_col + flat > self.opt.column_width;
         // A comment forces multiple lines: collapsing would comment out the rest
-        let multi = has_comment
-            || too_wide
-            || (multiline_now && !self.opt.array_auto_collapse);
+        let multi = has_comment || too_wide || (multiline_now && !self.opt.array_auto_collapse);
 
         let inner = self.indent(close_level + 1);
         let close = self.indent(close_level);
@@ -728,10 +739,7 @@ impl<'a> Formatter<'a> {
             tail_comments.push(tail[i..].trim().to_string());
         }
         arr.set_trailing(match (multi, tail_comments.is_empty()) {
-            (true, false) => format!(
-                " {}\n{close}",
-                tail_comments.join(&format!("\n{close}"))
-            ),
+            (true, false) => format!(" {}\n{close}", tail_comments.join(&format!("\n{close}"))),
             (true, true) => format!("\n{close}"),
             (false, _) => String::new(),
         });
@@ -869,7 +877,10 @@ x = ["p", # element comment
         let out = fmt(src);
         assert!(out.contains("# element comment"), "{out}");
         // Must not collapse, or "q" would end up commented out
-        assert!(!out.contains(r#"x = ["p", # element comment "q"]"#), "{out}");
+        assert!(
+            !out.contains(r#"x = ["p", # element comment "q"]"#),
+            "{out}"
+        );
     }
 
     #[test]
@@ -980,7 +991,10 @@ x = ["p", # element comment
     #[test]
     fn orders_top_level_sections() {
         let src = "[features]\ndefault = []\n\n[package]\nname = \"x\"\n";
-        assert_eq!(fmt(src), "[package]\nname = \"x\"\n\n[features]\ndefault = []\n");
+        assert_eq!(
+            fmt(src),
+            "[package]\nname = \"x\"\n\n[features]\ndefault = []\n"
+        );
     }
 
     /// A nested table travels with its top-level section.
@@ -1097,7 +1111,8 @@ x = ["p", # element comment
     /// Every `[[bin]]` entry carries the same fields, so all of them are ordered.
     #[test]
     fn array_of_tables_keys_are_ordered() {
-        let src = "[[bin]]\npath = \"a.rs\"\nname = \"a\"\n\n[[bin]]\npath = \"b.rs\"\nname = \"b\"\n";
+        let src =
+            "[[bin]]\npath = \"a.rs\"\nname = \"a\"\n\n[[bin]]\npath = \"b.rs\"\nname = \"b\"\n";
         let opt = with_keys("bin", &["name", "path"]);
         let out = fmt_with(src, opt);
         assert_eq!(key_order(&out), ["name", "path", "name", "path"], "{out}");

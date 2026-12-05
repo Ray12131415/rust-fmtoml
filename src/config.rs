@@ -400,7 +400,11 @@ impl Config {
         if m.is_workspace_root {
             self.workspace.apply_to(&mut o);
             if let Some(name) = &m.package {
-                for r in self.rules.iter().filter(|r| !r.is_path() && r.name_matches(name)) {
+                for r in self
+                    .rules
+                    .iter()
+                    .filter(|r| !r.is_path() && r.name_matches(name))
+                {
                     r.layer.apply_to(&mut o);
                 }
             }
@@ -501,7 +505,10 @@ pub fn load_file(path: &Path, start: &Path) -> Loaded {
             },
             None => Loaded {
                 config: Config::default(),
-                error: Some(format!("{} is not valid TOML, using built-in defaults", path.display())),
+                error: Some(format!(
+                    "{} is not valid TOML, using built-in defaults",
+                    path.display()
+                )),
                 path: Some(path.to_path_buf()),
                 base,
             },
@@ -571,12 +578,18 @@ mod tests {
 
     #[test]
     fn legacy_flat_config_is_global() {
-        let o = opts("[formatting]\nindent_string = \"  \"\nreorder_keys = true\n", krate("a", "a"));
+        let o = opts(
+            "[formatting]\nindent_string = \"  \"\nreorder_keys = true\n",
+            krate("a", "a"),
+        );
         assert_eq!(o.indent, "  ");
         assert!(o.sort_keys);
         assert!(o.align_entries);
 
-        let o = opts("[order]\nsections = [\"package\", \"dependencies\"]\n", krate("a", "a"));
+        let o = opts(
+            "[order]\nsections = [\"package\", \"dependencies\"]\n",
+            krate("a", "a"),
+        );
         assert_eq!(o.sections, ["package", "dependencies"]);
 
         let o = opts("[format]\nsections = [\"features\"]\n", krate("a", "a"));
@@ -638,7 +651,10 @@ column_width = 60
 
         // A bare key also matches the last path component
         let short = "[crate.delta]\ncolumn_width = 65\n";
-        assert_eq!(opts(short, krate("whatever", "crates/delta")).column_width, 65);
+        assert_eq!(
+            opts(short, krate("whatever", "crates/delta")).column_width,
+            65
+        );
     }
 
     #[test]
@@ -652,7 +668,10 @@ indent = \"\\t\"
 column_width = 55
 ";
         let o = opts(cfg, krate("beta", "crates/beta"));
-        assert_eq!(o.column_width, 55, "package name entry overrides path entry");
+        assert_eq!(
+            o.column_width, 55,
+            "package name entry overrides path entry"
+        );
         assert_eq!(o.indent, "\t", "keys the name entry does not set survive");
     }
 
@@ -706,13 +725,20 @@ package = [\"name\", \"version\", \"edition\"]
         assert_eq!(o.sections, ["package"]);
         assert_eq!(
             o.section_keys.get("package").unwrap(),
-            &["name".to_string(), "version".to_string(), "edition".to_string()]
+            &[
+                "name".to_string(),
+                "version".to_string(),
+                "edition".to_string()
+            ]
         );
     }
 
     #[test]
     fn empty_lists_disable_reordering() {
-        let o = opts("[workspace]\nsections = []\npackage = []\n", root(Some("ws")));
+        let o = opts(
+            "[workspace]\nsections = []\npackage = []\n",
+            root(Some("ws")),
+        );
         assert!(o.sections.is_empty());
         assert!(o.section_keys.get("package").unwrap().is_empty());
     }
@@ -722,11 +748,18 @@ package = [\"name\", \"version\", \"edition\"]
         let root = temp_dir("no-config");
         let loaded = discover(&root);
         assert!(loaded.path.is_none());
-        assert_eq!(loaded.config.options_for(&krate("a", "")), Options::default());
+        assert_eq!(
+            loaded.config.options_for(&krate("a", "")),
+            Options::default()
+        );
 
         // A `.cargo/` copy is deliberately ignored: no hidden lookup location
         std::fs::create_dir_all(root.join(".cargo")).unwrap();
-        std::fs::write(root.join(".cargo/tomlfmt.toml"), "[global]\ncolumn_width = 42\n").unwrap();
+        std::fs::write(
+            root.join(".cargo/tomlfmt.toml"),
+            "[global]\ncolumn_width = 42\n",
+        )
+        .unwrap();
         assert!(discover(&root).path.is_none());
 
         let _ = std::fs::remove_dir_all(&root);
@@ -736,7 +769,11 @@ package = [\"name\", \"version\", \"edition\"]
     fn config_is_found_upwards_until_the_workspace_root() {
         let root = temp_dir("upward");
         std::fs::create_dir_all(root.join("crates/a")).unwrap();
-        std::fs::write(root.join("Cargo.toml"), "[workspace]\nmembers = [\"crates/a\"]\n").unwrap();
+        std::fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\nmembers = [\"crates/a\"]\n",
+        )
+        .unwrap();
         std::fs::write(root.join("tomlfmt.toml"), "[global]\ncolumn_width = 42\n").unwrap();
 
         let loaded = discover(&root.join("crates/a"));
@@ -769,7 +806,10 @@ package = [\"name\", \"version\", \"edition\"]
         std::fs::write(root.join(FILE_NAME), "not = [valid\n").unwrap();
         let loaded = discover(&root);
         assert!(loaded.error.is_some());
-        assert_eq!(loaded.config.options_for(&krate("a", "")), Options::default());
+        assert_eq!(
+            loaded.config.options_for(&krate("a", "")),
+            Options::default()
+        );
 
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -793,6 +833,9 @@ package = [\"name\", \"version\", \"edition\"]
     fn relative_dir_is_slash_separated() {
         let base = Path::new("/ws");
         assert_eq!(rel_dir(Path::new("/ws/Cargo.toml"), base), "");
-        assert_eq!(rel_dir(Path::new("/ws/crates/a/Cargo.toml"), base), "crates/a");
+        assert_eq!(
+            rel_dir(Path::new("/ws/crates/a/Cargo.toml"), base),
+            "crates/a"
+        );
     }
 }
