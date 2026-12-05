@@ -1,0 +1,124 @@
+# tomlfmt.toml — every key this tool understands, with what it does.
+#
+# Looked up from the working directory upwards, stopping at the workspace root
+# (the nearest Cargo.toml containing [workspace]). There is no hidden location:
+# .cargo/tomlfmt.toml is never read. Without this file the built-in defaults
+# apply — the values below are exactly those defaults, so this file can be
+# copied as a starting point without changing any output.
+#
+# Four scopes, each overriding the previous one key by key:
+#
+#     [global]        every manifest
+#     [workspace]     the workspace root manifest only
+#     [crates]        every crate under the workspace, root excluded
+#     [crate.<key>]   one crate, by package name or by relative path
+#
+# Arrays are replaced, never concatenated: `sections` in [crates] means exactly
+# that list, not that list plus the global one.
+
+[global]
+
+# One indent level. Used by expanded arrays (one element per line) and by
+# nothing else; the `=` column is computed, not indented.
+indent = "    "
+
+# Width limit for an array that sits on one line, measured from the start of the
+# line including `key = [`. Anything wider is split, one element per line.
+column_width = 100
+
+# Line every `=` in a table up in a single column. The column is computed for the
+# whole table and ignores line breaks, so one dependency growing a multiline
+# `features` array does not knock the others out of alignment. This is the
+# reason the tool exists; turning it off leaves plain `key = value` spacing.
+align_entries = true
+
+# Line trailing `# comments` up too, one column past the widest value in the
+# table. Comments inside a multiline array are not aligned.
+align_comments = true
+
+# Sort the entries of a table. Sorting happens inside a block — see
+# blank_line_groups for what a block is — and an explicit key order (below)
+# beats this. Off by default: the order a manifest was written in is usually
+# meaningful, and cargo does not care either way.
+sort_keys = false
+
+# Split an array that is wider than column_width. With this off, arrays keep
+# whatever line breaks they were written with.
+array_auto_expand = true
+
+# Join an array back onto one line once it fits within column_width again.
+# With this off, an array that was written multiline stays multiline.
+array_auto_collapse = true
+
+# Put exactly one blank line before every table header, and none at the top of
+# the file. With this off, the blank lines around headers are left alone.
+blank_line_before_table = true
+
+# A blank line inside a section starts a new block: entries are sorted block by
+# block, blocks never move past each other, and the blank line is kept. Set to
+# false to treat the whole section as one block — it is then sorted as a unit
+# and the blank lines inside it are dropped, since they no longer mark anything.
+blank_line_groups = true
+
+# End the file with exactly one newline, whatever it had before.
+trailing_newline = true
+
+# Order of top-level sections. Anything not listed is appended at the end in its
+# original relative order and reported on stderr (a notice, not an error, so it
+# never changes the exit code). `sections = []` keeps the order as written.
+# This list is the cargo book's order, and the built-in default.
+sections = [
+    "package",
+    "lib",
+    "bin",
+    "example",
+    "test",
+    "bench",
+    "dependencies",
+    "dev-dependencies",
+    "build-dependencies",
+    "features",
+    "lints",
+    "target",
+    "workspace",
+    "profile",
+    "patch",
+    "replace",
+    "badges",
+]
+
+# Key order inside one section: the key is the section name, the value is the
+# order of its keys. Works for plain tables and for arrays of tables ([bin],
+# [example], ...) alike. Keys not listed go to the end in their original order
+# and are reported. An explicit order wins over sort_keys, and `package = []`
+# switches the ordering off for that section. No section has a default order —
+# uncomment to use:
+#
+# package = ["name", "version", "edition", "rust-version", "description",
+#            "license", "repository", "keywords", "categories", "publish"]
+# bin     = ["name", "path", "required-features"]
+# lib     = ["name", "path", "crate-type", "required-features"]
+
+# ---------------------------------------------------------------------------
+# The scopes below only show what an override looks like. Every key above is
+# accepted here as well; leave a key out to inherit it from the previous scope.
+
+[workspace]
+# Applies to the workspace root manifest only. The root's own [crate.<name>]
+# rule, when there is one, is applied on top of this.
+# sort_keys = true
+
+[crates]
+# Applies to every member crate. The root never inherits it.
+# column_width = 80
+# blank_line_groups = false
+
+# One crate, addressed by package name...
+[crate.some-crate]
+# indent = "  "
+
+# ...or by directory relative to the workspace root. A key without a slash also
+# matches the last path component, so [crate.parser] finds crates/parser. When a
+# name entry and a path entry both match, the name entry wins key by key.
+[crate."crates/some-crate"]
+# indent = "\t"

@@ -1,0 +1,20 @@
+[package]
+name        = "cargo-fmtoml"
+version     = "0.1.0"
+edition     = "2024"
+description = "A cargo subcommand that formats Cargo.toml files with correct key alignment"
+license     = "MIT OR Apache-2.0"
+
+[lib]
+name = "cargo_fmtoml"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cargo-fmtoml"
+path = "src/main.rs"
+
+[dependencies]
+toml_edit = "0.25"
+
+[dev-dependencies]
+toml = "1"
