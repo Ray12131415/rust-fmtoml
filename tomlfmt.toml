@@ -96,6 +96,16 @@ package = [
     "repository",
 ]
 
+lib = [
+    "name",
+    "path",
+]
+
+bin = [
+    "name",
+    "path",
+]
+
 # Key order inside one section: the key is the section name, the value is the
 # order of its keys. Works for plain tables and for arrays of tables ([bin],
 # [example], ...) alike. Keys not listed go to the end in their original order
